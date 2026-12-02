@@ -1,0 +1,11 @@
+holds:
+  - package: squizlabs/php_codesniffer
+    root: .
+    current: 3.13.x
+    blocked: ">=4.0.0"
+    reason: "wp-coding-standards/wpcs 3.4.1 requires squizlabs/php_codesniffer ^3.13.5; PHPCS 4 install failed composer resolve (2026-12-02)."
+    blocker: https://github.com/WordPress/WordPress-Coding-Standards/issues
+    source: automation
+    since: 2026-12-02
+    last_checked: 2026-12-02
+    migration_pr: null
