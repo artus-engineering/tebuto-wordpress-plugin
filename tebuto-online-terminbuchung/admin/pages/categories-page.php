@@ -112,12 +112,8 @@ function tebuto_categories_page(): void {
 										?>
 									</td>
 									<td>
-										<?php if ( $category['publicBookingEnabled'] ) : ?>
-											<span class="tebuto-badge tebuto-badge-success"><?php esc_html_e( 'Öffentlich', 'tebuto-online-terminbuchung' ); ?></span>
-										<?php endif; ?>
-										<?php if ( $category['privateBookingEnabled'] ) : ?>
-											<span class="tebuto-badge tebuto-badge-info"><?php esc_html_e( 'Privat', 'tebuto-online-terminbuchung' ); ?></span>
-										<?php endif; ?>
+										<?php $booking_access = $category['bookingAccess'] ?? ( ! empty( $category['publicBookingEnabled'] ) ? 'everyone' : 'restricted' ); ?>
+										<span class="tebuto-badge tebuto-badge-info"><?php echo esc_html( 'everyone' === $booking_access ? __( 'Alle', 'tebuto-online-terminbuchung' ) : __( 'Eingeschränkt', 'tebuto-online-terminbuchung' ) ); ?></span>
 									</td>
 									<td>
 										<div class="tebuto-action-buttons">
@@ -207,31 +203,12 @@ function tebuto_categories_page(): void {
 						</div>
 
 						<div class="tebuto-modal-section">
-							<h4><?php esc_html_e( 'Buchungsoptionen', 'tebuto-online-terminbuchung' ); ?></h4>
-
-							<div class="tebuto-switch-option">
-								<div class="tebuto-switch-option-text">
-									<span class="tebuto-switch-option-label"><?php esc_html_e( 'Öffentliche Buchung', 'tebuto-online-terminbuchung' ); ?></span>
-									<span class="tebuto-switch-option-desc"><?php esc_html_e( 'Klienten können über das Widget auf deiner Website buchen', 'tebuto-online-terminbuchung' ); ?></span>
-								</div>
-								<label class="tebuto-switch" for="category_public_booking">
-									<input type="checkbox" name="category_public_booking" id="category_public_booking" value="1">
-									<span class="tebuto-switch-slider"></span>
-									<span class="screen-reader-text"><?php esc_html_e( 'Öffentliche Buchung', 'tebuto-online-terminbuchung' ); ?></span>
-								</label>
-							</div>
-
-							<div class="tebuto-switch-option">
-								<div class="tebuto-switch-option-text">
-									<span class="tebuto-switch-option-label"><?php esc_html_e( 'Portal Buchung', 'tebuto-online-terminbuchung' ); ?></span>
-									<span class="tebuto-switch-option-desc"><?php esc_html_e( 'Klienten können über termin.tebuto.de buchen', 'tebuto-online-terminbuchung' ); ?></span>
-								</div>
-								<label class="tebuto-switch" for="category_private_booking">
-									<input type="checkbox" name="category_private_booking" id="category_private_booking" value="1" checked>
-									<span class="tebuto-switch-slider"></span>
-									<span class="screen-reader-text"><?php esc_html_e( 'Portal Buchung', 'tebuto-online-terminbuchung' ); ?></span>
-								</label>
-							</div>
+							<label for="category_booking_access"><?php esc_html_e( 'Buchbar für', 'tebuto-online-terminbuchung' ); ?></label>
+							<select id="category_booking_access" name="category_booking_access">
+								<option value="everyone"><?php esc_html_e( 'Von allen buchbar', 'tebuto-online-terminbuchung' ); ?></option>
+								<option value="restricted"><?php esc_html_e( 'Eingeschränkt buchbar', 'tebuto-online-terminbuchung' ); ?></option>
+							</select>
+							<p><?php esc_html_e( 'Eingeschränkte Kategorien sind nur für zugewiesene Klient:innen buchbar. Die Zuweisungen werden in Tebuto verwaltet. Bestehende Zuweisungen bleiben beim Moduswechsel erhalten.', 'tebuto-online-terminbuchung' ); ?></p>
 						</div>
 
 						<div class="tebuto-modal-section">
@@ -357,8 +334,7 @@ function tebuto_categories_page(): void {
 			$('#category_duration').val(category.duration).prop('readonly', true);
 			$('#category_price').val(category.price);
 			$('#category_location').val(category.location);
-			$('#category_public_booking').prop('checked', category.publicBookingEnabled);
-			$('#category_private_booking').prop('checked', category.privateBookingEnabled);
+			$('#category_booking_access').val(category.bookingAccess || (category.publicBookingEnabled ? 'everyone' : 'restricted'));
 			$('#category_outage_fee').prop('checked', category.outageFeeEnabled);
 
 			// Outage fee options
@@ -392,7 +368,7 @@ function tebuto_categories_page(): void {
 			form[0].reset();
 			$('#category_color').val('#009087');
 			$('#category_color_hex').val('#009087');
-			$('#category_private_booking').prop('checked', true);
+			$('#category_booking_access').val('everyone');
 			$('#category_outage_fee_amount').val(0);
 			$('#category_outage_fee_hours').val(48);
 		}
@@ -559,8 +535,7 @@ function tebuto_get_category_form_data( bool $is_update = false ) {
 	$duration           = isset( $_POST['category_duration'] ) ? absint( $_POST['category_duration'] ) : 50;
 	$price              = isset( $_POST['category_price'] ) ? floatval( $_POST['category_price'] ) : 0;
 	$location           = isset( $_POST['category_location'] ) ? sanitize_text_field( wp_unslash( $_POST['category_location'] ) ) : 'not-fixed';
-	$public_booking     = isset( $_POST['category_public_booking'] );
-	$private_booking    = isset( $_POST['category_private_booking'] );
+	$booking_access     = isset( $_POST['category_booking_access'] ) ? sanitize_text_field( wp_unslash( $_POST['category_booking_access'] ) ) : 'everyone';
 	$outage_fee_enabled = isset( $_POST['category_outage_fee'] );
 	$outage_fee_amount  = isset( $_POST['category_outage_fee_amount'] ) ? floatval( $_POST['category_outage_fee_amount'] ) : 0;
 	$outage_fee_hours   = isset( $_POST['category_outage_fee_hours'] ) ? absint( $_POST['category_outage_fee_hours'] ) : 48;
@@ -570,23 +545,22 @@ function tebuto_get_category_form_data( bool $is_update = false ) {
 		return new WP_Error( 'missing_name', __( 'Bitte gib einen Namen ein.', 'tebuto-online-terminbuchung' ) );
 	}
 
-	if ( ! $public_booking && ! $private_booking ) {
-		return new WP_Error( 'no_booking_type', __( 'Mindestens eine Buchungsart muss aktiviert sein.', 'tebuto-online-terminbuchung' ) );
+	if ( ! in_array( $booking_access, array( 'everyone', 'restricted' ), true ) ) {
+		return new WP_Error( 'invalid_booking_access', __( 'Der Buchungszugriff ist ungültig.', 'tebuto-online-terminbuchung' ) );
 	}
 
 	$data = array(
-		'name'                  => $name,
-		'color'                 => $color ? $color : TEBUTO_COLOR_FALLBACK,
-		'price'                 => (string) $price,
-		'location'              => $location,
-		'publicBookingEnabled'  => $public_booking,
-		'privateBookingEnabled' => $private_booking,
-		'currency'              => 'EUR',
-		'taxRate'               => '0',
-		'paymentEnabled'        => false,
-		'outageFeeEnabled'      => $outage_fee_enabled,
-		'outageFee'             => (string) $outage_fee_amount,
-		'outageFeeHours'        => $outage_fee_hours,
+		'name'             => $name,
+		'color'            => $color ? $color : TEBUTO_COLOR_FALLBACK,
+		'price'            => (string) $price,
+		'location'         => $location,
+		'bookingAccess'    => $booking_access,
+		'currency'         => 'EUR',
+		'taxRate'          => '0',
+		'paymentEnabled'   => false,
+		'outageFeeEnabled' => $outage_fee_enabled,
+		'outageFee'        => (string) $outage_fee_amount,
+		'outageFeeHours'   => $outage_fee_hours,
 	);
 
 	// Duration can only be set on create

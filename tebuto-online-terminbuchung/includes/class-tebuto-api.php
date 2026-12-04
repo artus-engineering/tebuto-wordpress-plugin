@@ -525,7 +525,8 @@ class Tebuto_API {
 		$display_name           = $is_from_subaccount && $therapist_name !== ''
 			? sprintf( '%s (%s)', $name, $therapist_name )
 			: $name;
-		$public_booking_enabled = ! empty( $category['publicBookingEnabled'] );
+		$booking_access         = $category['bookingAccess'] ?? ( ! empty( $category['publicBookingEnabled'] ) ? 'everyone' : 'restricted' );
+		$public_booking_enabled = 'everyone' === $booking_access;
 
 		return array_merge(
 			$category,
@@ -538,8 +539,9 @@ class Tebuto_API {
 				'therapistName'        => $therapist_name,
 				'isFromSubaccount'     => $is_from_subaccount,
 				'isInheritedCategory'  => ! empty( $category['isInheritedCategory'] ),
+				'bookingAccess'        => $booking_access,
 				'publicBookingEnabled' => $public_booking_enabled,
-				'widgetSelectable'     => $public_booking_enabled,
+				'widgetSelectable'     => in_array( $booking_access, array( 'everyone', 'restricted' ), true ),
 			)
 		);
 	}
@@ -554,7 +556,7 @@ class Tebuto_API {
 		usort(
 			$categories,
 			static function ( array $a, array $b ): int {
-				$public_compare = ( empty( $a['widgetSelectable'] ) ? 1 : 0 ) <=> ( empty( $b['widgetSelectable'] ) ? 1 : 0 );
+				$public_compare = ( empty( $a['publicBookingEnabled'] ) ? 1 : 0 ) <=> ( empty( $b['publicBookingEnabled'] ) ? 1 : 0 );
 				if ( $public_compare !== 0 ) {
 					return $public_compare;
 				}
@@ -641,8 +643,8 @@ class Tebuto_API {
 	/**
 	 * Aggregate all event categories for the manager account and subaccounts.
 	 *
-	 * Includes every category for display in the plugin. Non-public rows stay visible
-	 * but are marked with widgetSelectable=false. Subaccount inherited mirrors are omitted.
+	 * Includes public and restricted categories for widget configuration.
+	 * Subaccount inherited mirrors are omitted.
 	 *
 	 * @return array|WP_Error
 	 */
@@ -665,7 +667,7 @@ class Tebuto_API {
 	/**
 	 * Aggregate widget-selectable categories for the manager account and subaccounts.
 	 *
-	 * Public categories from the main therapist plus non-inherited public categories
+	 * Public and restricted categories from the main therapist plus non-inherited categories
 	 * owned by subaccounts. Subaccount rows use "Name (Therapist)" labels.
 	 *
 	 * @return array|WP_Error

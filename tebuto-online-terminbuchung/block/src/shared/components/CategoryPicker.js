@@ -1,5 +1,6 @@
 import { Notice, Spinner, ToggleControl } from '@wordpress/components'
 import { __ } from '@wordpress/i18n'
+import { isCategoryPublic, isCategoryWidgetSelectable } from '../categoryAccess'
 import SelectableRow from './SelectableRow'
 
 export default function CategoryPicker({
@@ -29,7 +30,7 @@ export default function CategoryPicker({
 
 			<p className="tebuto-panel-description">
 				{__(
-					'Alle Kategorien werden angezeigt. Nur öffentliche Kategorien können im Widget verwendet werden.',
+					'Ausgewählte Kategorien werden im Widget angeboten. Eingeschränkte Kategorien sind nur nach Anmeldung für zugewiesene Klient:innen buchbar.',
 					'tebuto-online-terminbuchung'
 				)}
 			</p>
@@ -53,7 +54,7 @@ export default function CategoryPicker({
 						<p className="tebuto-empty">{__('Keine Kategorien vorhanden.', 'tebuto-online-terminbuchung')}</p>
 					) : (
 						categories.map((cat) => {
-							const isSelectable = Boolean(cat.widgetSelectable ?? cat.publicBookingEnabled)
+							const isSelectable = isCategoryWidgetSelectable(cat)
 							const isLastSelected = isSelectable && selected.includes(cat.id) && selectableCount === 1
 
 							return (
@@ -79,9 +80,9 @@ export default function CategoryPicker({
 									}
 								>
 									<span className="tebuto-category-label-text">{cat.name}</span>
-									{!isSelectable && (
+									{!isCategoryPublic(cat) && (
 										<span className="tebuto-category-unavailable-hint">
-											{__('Nicht öffentlich', 'tebuto-online-terminbuchung')}
+											{__('Nur nach Anmeldung für zugewiesene Klient:innen', 'tebuto-online-terminbuchung')}
 										</span>
 									)}
 								</SelectableRow>

@@ -3,6 +3,7 @@ import { Button, PanelBody, TextareaControl } from '@wordpress/components'
 import { __ } from '@wordpress/i18n'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { buildShortcode } from './attributeMap'
+import { isCategoryPublic, isCategoryWidgetSelectable } from './categoryAccess'
 import CategoryPicker from './components/CategoryPicker'
 import ColorSettings from './components/ColorSettings'
 import ConnectionPlaceholder from './components/ConnectionPlaceholder'
@@ -15,9 +16,7 @@ import useCategories from './useCategories'
 import useSeminars from './useSeminars'
 import useWidgetPreview from './useWidgetPreview'
 
-export function isCategoryWidgetSelectable(category) {
-	return Boolean(category.widgetSelectable ?? category.publicBookingEnabled)
-}
+export { isCategoryWidgetSelectable } from './categoryAccess'
 
 function applyPreset(setAttributes, preset) {
 	setAttributes({
@@ -78,7 +77,7 @@ function useBookingCategorySync(attributes, setAttributes, availableCategories, 
 		if (availableCategories.length > 0 && (!categories || categories.trim() === '')) {
 			setAttributes({
 				categories: availableCategories
-					.filter((category) => isCategoryWidgetSelectable(category))
+					.filter((category) => isCategoryPublic(category))
 					.map((category) => category.id)
 					.join(',')
 			})
