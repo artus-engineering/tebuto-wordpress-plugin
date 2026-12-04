@@ -16,7 +16,7 @@ import useSeminars from './useSeminars'
 import useWidgetPreview from './useWidgetPreview'
 
 export function isCategoryWidgetSelectable(category) {
-	return Boolean(category.widgetSelectable ?? category.publicBookingEnabled)
+	return category.bookingAccess ? category.bookingAccess === 'everyone' : Boolean(category.widgetSelectable ?? category.publicBookingEnabled)
 }
 
 function applyPreset(setAttributes, preset) {

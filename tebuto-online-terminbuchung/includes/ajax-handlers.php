@@ -304,6 +304,7 @@ function tebuto_ajax_get_categories(): void {
 				'therapistId'          => $category['therapistId'] ?? 0,
 				'therapistName'        => $category['therapistName'] ?? '',
 				'isFromSubaccount'     => ! empty( $category['isFromSubaccount'] ),
+				'bookingAccess'        => $category['bookingAccess'] ?? ( ! empty( $category['publicBookingEnabled'] ) ? 'everyone' : 'restricted' ),
 				'publicBookingEnabled' => ! empty( $category['publicBookingEnabled'] ),
 				'widgetSelectable'     => ! empty( $category['widgetSelectable'] ),
 			);

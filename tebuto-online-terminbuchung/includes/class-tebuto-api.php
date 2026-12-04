@@ -525,7 +525,8 @@ class Tebuto_API {
 		$display_name           = $is_from_subaccount && $therapist_name !== ''
 			? sprintf( '%s (%s)', $name, $therapist_name )
 			: $name;
-		$public_booking_enabled = ! empty( $category['publicBookingEnabled'] );
+		$booking_access         = $category['bookingAccess'] ?? ( ! empty( $category['publicBookingEnabled'] ) ? 'everyone' : 'restricted' );
+		$public_booking_enabled = 'everyone' === $booking_access;
 
 		return array_merge(
 			$category,
@@ -538,6 +539,7 @@ class Tebuto_API {
 				'therapistName'        => $therapist_name,
 				'isFromSubaccount'     => $is_from_subaccount,
 				'isInheritedCategory'  => ! empty( $category['isInheritedCategory'] ),
+				'bookingAccess'        => $booking_access,
 				'publicBookingEnabled' => $public_booking_enabled,
 				'widgetSelectable'     => $public_booking_enabled,
 			)

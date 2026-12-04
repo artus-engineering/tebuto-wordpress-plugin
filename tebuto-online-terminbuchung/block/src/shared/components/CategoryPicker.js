@@ -29,7 +29,7 @@ export default function CategoryPicker({
 
 			<p className="tebuto-panel-description">
 				{__(
-					'Alle Kategorien werden angezeigt. Nur öffentliche Kategorien können im Widget verwendet werden.',
+					'Vorauswahl für anonyme Buchungen: Kategorien mit „Von allen buchbar“. Eingeschränkte Kategorien sind nur nach Anmeldung für zugewiesene Klient:innen verfügbar.',
 					'tebuto-online-terminbuchung'
 				)}
 			</p>
@@ -53,7 +53,7 @@ export default function CategoryPicker({
 						<p className="tebuto-empty">{__('Keine Kategorien vorhanden.', 'tebuto-online-terminbuchung')}</p>
 					) : (
 						categories.map((cat) => {
-							const isSelectable = Boolean(cat.widgetSelectable ?? cat.publicBookingEnabled)
+							const isSelectable = cat.bookingAccess ? cat.bookingAccess === 'everyone' : Boolean(cat.widgetSelectable ?? cat.publicBookingEnabled)
 							const isLastSelected = isSelectable && selected.includes(cat.id) && selectableCount === 1
 
 							return (
@@ -81,7 +81,7 @@ export default function CategoryPicker({
 									<span className="tebuto-category-label-text">{cat.name}</span>
 									{!isSelectable && (
 										<span className="tebuto-category-unavailable-hint">
-											{__('Nicht öffentlich', 'tebuto-online-terminbuchung')}
+											{__('Nur nach Anmeldung für zugewiesene Klient:innen', 'tebuto-online-terminbuchung')}
 										</span>
 									)}
 								</SelectableRow>
