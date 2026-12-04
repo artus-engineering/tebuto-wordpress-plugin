@@ -177,7 +177,7 @@ function tebuto_sanitize_widget_categories( int $user_id ): string {
 
 	$public_ids = array();
 	foreach ( $all_categories as $category ) {
-		if ( ! empty( $category['id'] ) ) {
+		if ( ! empty( $category['id'] ) && ! empty( $category['publicBookingEnabled'] ) ) {
 			$public_ids[] = absint( $category['id'] );
 		}
 	}
