@@ -53,7 +53,9 @@ export default function CategoryPicker({
 						<p className="tebuto-empty">{__('Keine Kategorien vorhanden.', 'tebuto-online-terminbuchung')}</p>
 					) : (
 						categories.map((cat) => {
-							const isSelectable = cat.bookingAccess ? cat.bookingAccess === 'everyone' : Boolean(cat.widgetSelectable ?? cat.publicBookingEnabled)
+							const isSelectable = cat.bookingAccess
+								? cat.bookingAccess === 'everyone'
+								: Boolean(cat.widgetSelectable ?? cat.publicBookingEnabled)
 							const isLastSelected = isSelectable && selected.includes(cat.id) && selectableCount === 1
 
 							return (

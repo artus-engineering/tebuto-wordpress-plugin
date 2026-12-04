@@ -120,4 +120,19 @@ jobs:
         env:
           SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
           SONAR_HOST_URL: ${{ secrets.SONAR_HOST_URL }}
+      - name: Report failed quality gate conditions
+        if: failure()
+        env:
+          SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
+          SONAR_HOST_URL: ${{ secrets.SONAR_HOST_URL }}
+          TARGET: ${{ github.event_name == 'pull_request' && format('pullRequest={0}', github.event.pull_request.number) || format('branch={0}', github.ref_name) }}
+        run: |
+          KEY=$(grep '^sonar.projectKey=' sonar-project.properties | cut -d= -f2)
+          api() { curl -sS -u "${SONAR_TOKEN}:" "${SONAR_HOST_URL}/api/$1"; }
+          echo "== Quality gate"
+          api "qualitygates/project_status?projectKey=${KEY}&${TARGET}" \
+            | jq -r '.projectStatus | "status: \(.status)", (.conditions[]? | "\(.status)\t\(.metricKey)\t\(.comparator) \(.errorThreshold)\tactual \(.actualValue)")' || true
+          echo "== New issues"
+          api "issues/search?componentKeys=${KEY}&${TARGET}&inNewCodePeriod=true&resolved=false&ps=200&s=SEVERITY&asc=false" \
+            | jq -r '"total: \(.total)", (.issues[]? | "\(.severity)\t\(.type)\t\(.rule)\t\(.component | sub("^[^:]*:"; "")):\(.line // 0)\t\(.message)")' || true
     if: ${{ github.event_name != 'pull_request' || (github.event.pull_request.head.repo.full_name == github.repository && github.actor != 'dependabot[bot]') }}
