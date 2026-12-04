@@ -112,7 +112,8 @@ function tebuto_categories_page(): void {
 										?>
 									</td>
 									<td>
-										<span class="tebuto-badge tebuto-badge-info"><?php echo esc_html( ( $category['bookingAccess'] ?? ( ! empty( $category['publicBookingEnabled'] ) ? 'everyone' : 'restricted' ) ) === 'everyone' ? __( 'Alle', 'tebuto-online-terminbuchung' ) : __( 'Eingeschränkt', 'tebuto-online-terminbuchung' ) ); ?></span>
+										<?php $booking_access = $category['bookingAccess'] ?? ( ! empty( $category['publicBookingEnabled'] ) ? 'everyone' : 'restricted' ); ?>
+										<span class="tebuto-badge tebuto-badge-info"><?php echo esc_html( 'everyone' === $booking_access ? __( 'Alle', 'tebuto-online-terminbuchung' ) : __( 'Eingeschränkt', 'tebuto-online-terminbuchung' ) ); ?></span>
 									</td>
 									<td>
 										<div class="tebuto-action-buttons">
