@@ -7,5 +7,5 @@ holds:
     blocker: https://github.com/WordPress/WordPress-Coding-Standards/issues
     source: automation
     since: 2026-12-02
-    last_checked: 2026-12-02
+    last_checked: 2026-12-09
     migration_pr: null
