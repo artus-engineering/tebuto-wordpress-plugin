@@ -4,7 +4,7 @@ Tags: Praxissoftware, Terminbuchung, Therapie, Buchungswidget, Kalender
 Requires at least: 5.0
 Tested up to: 6.9
 Requires PHP: 7.4
-Stable tag: 2.5.1
+Stable tag: 2.5.2
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -120,6 +120,9 @@ Unter **Tebuto → Shortcode** kannst du Farben, Theme-Presets, Kategorienfilter
 
 == Changelog ==
 
+= 2.5.2 =
+* Wartung: Abhängigkeiten aktualisiert (pnpm, WordPress-Pakete, Biome, Lefthook).
+
 = 2.5.1 =
 * TODO: Add changelog entries
 
@@ -220,6 +223,9 @@ Unter **Tebuto → Shortcode** kannst du Farben, Theme-Presets, Kategorienfilter
 * Professionelles Admin-Interface
 
 == Upgrade Notice ==
+
+= 2.5.2 =
+TODO: Add upgrade notice
 
 = 2.5.1 =
 TODO: Add upgrade notice
