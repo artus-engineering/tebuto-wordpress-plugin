@@ -13,13 +13,13 @@
 		"start": "wp-scripts start"
 	},
 	"dependencies": {
-		"@wordpress/block-editor": "^20.2.0",
-		"@wordpress/blocks": "^17.3.0",
-		"@wordpress/components": "^45.1.0",
-		"@wordpress/i18n": "^7.3.0"
+		"@wordpress/block-editor": "^20.3.1",
+		"@wordpress/blocks": "^17.4.1",
+		"@wordpress/components": "^45.2.1",
+		"@wordpress/i18n": "^7.4.1"
 	},
 	"devDependencies": {
-		"@wordpress/scripts": "^37.3.0",
+		"@wordpress/scripts": "^38.0.1",
 		"react": "^19.3.1",
 		"react-dom": "^19.3.1"
 	}
