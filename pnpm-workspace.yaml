@@ -3,13 +3,11 @@ packages:
 
 # Transitive fixes (@wordpress/scripts / jest / eslint); remove when upstream lockfiles ship patched versions.
 overrides:
-  css-what: '>=8.1.0' # GHSA-9j36-46c5-8qff, GHSA-4x64-245j-54h4 — transitive via @wordpress/scripts/webpack/svgo
-  glob: '>=14.0.2'
-  js-yaml: '>=5.4.1'
-  katex: '>=0.18.2'
-  minimatch: '>=11.0.1'
-  serialize-javascript: '>=7.1.3'
-  smol-toml: '>=1.9.0'
+  css-what: '>=8.1.0' # GHSA-9j36-46c5-8qff, GHSA-4x64-245j-54h4, GHSA-2xp8-p559-r942 — css-select@5.2.2 still resolves css-what 6.2.2 without this; remove when css-select depends on css-what >=8.1.0
+  js-yaml: '>=5.4.1' # GHSA-r3ph-w7gj-g6xm — markdownlint-cli@0.49.1 still resolves js-yaml 5.2.3 without this; remove when that parent ships js-yaml >=5.4.1
+  katex: '>=0.18.2' # GHSA-238p-pmpm-9mq7 — micromark-extension-math@3.1.0 still resolves katex 0.16.47 without this; remove when that parent ships katex >=0.18.2
+  minimatch: '>=11.0.8' # GHSA-g3hv-75wg-m249, GHSA-c859-jr93-m5j4 — markdownlint-cli@0.49.1 still resolves minimatch 10.2.6 without this; remove when parents ship minimatch >=11.0.8
+  smol-toml: '>=1.9.0' # GHSA-r4xh-jqrq-34v2 — markdownlint-cli@0.49.1 still resolves smol-toml 1.7.2 without this; remove when that parent ships smol-toml >=1.9.0
 
 peerDependencyRules:
   allowedVersions:
