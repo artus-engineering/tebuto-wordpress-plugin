@@ -38,8 +38,8 @@ if ($path === '/__control') {
 if ($path === '/runtimeEnv') respond(['flags' => ['connectTebutoMeetEnabled' => false, 'connectZoomEnabled' => true, 'connectMicrosoftTeamsEnabled' => true, 'connectGoogleCalendarEnabled' => true, 'connectOutlookEnabled' => true, 'optionalClientDataEnabled' => false, 'secureMessagesEnabled' => false], 'payPal' => ['clientId' => '']]);
 if ($path === '/health') respond(['status' => 'ok', 'mode' => 'synthetic-local-api']);
 $therapist = ['id' => 1, 'uuid' => '11111111-1111-4111-8111-111111111111', 'slug' => 'lokale-vorschau', 'name' => 'Lokale Testpraxis', 'firstName' => 'Lena', 'lastName' => 'Beispiel', 'type' => 'therapist', 'image' => null, 'description' => null, 'title' => null, 'showWatermark' => false, 'address' => ['streetAndNumber' => 'Beispielweg 1', 'city' => ['name' => 'Berlin', 'zip' => '10115']], 'settings' => ['bookingEnabled' => true, 'clientPhoneNumberRequired' => false, 'clientAddressRequired' => false], 'features' => ['featureSeminarsEnabled' => true, 'featureSeminarsAvailable' => true]];
-$category = ['id' => 101, 'name' => 'Erstgespräch (Test)', 'description' => 'Lokale Beispieldaten', 'color' => '#00B4A9', 'price' => '80.00', 'taxRate' => '0', 'duration' => 50, 'location' => 'onsite', 'publicBookingEnabled' => true, 'privateBookingEnabled' => true, 'outageFeeEnabled' => false, 'paymentEnabled' => false, 'paymentDuringBooking' => false];
-$privateCategory = array_merge($category, ['id' => 102, 'name' => 'Privater Folgetermin (Test)', 'publicBookingEnabled' => false]);
+$category = ['id' => 101, 'name' => 'Erstgespräch (Test)', 'description' => 'Lokale Beispieldaten', 'color' => '#00B4A9', 'price' => '80.00', 'taxRate' => '0', 'duration' => 50, 'location' => 'onsite', 'bookingAccess' => 'everyone', 'portalEnabled' => true, 'bookingLinkEnabled' => true, 'widgetEnabled' => true, 'publicBookingEnabled' => true, 'privateBookingEnabled' => true, 'outageFeeEnabled' => false, 'paymentEnabled' => false, 'paymentDuringBooking' => false];
+$privateCategory = array_merge($category, ['id' => 102, 'name' => 'Privater Folgetermin (Test)', 'bookingLinkEnabled' => false, 'widgetEnabled' => false, 'publicBookingEnabled' => false]);
 $secondCategory = array_merge($category, ['id' => 103, 'name' => 'Beratung (Test)']);
 $categories = $state['categoryData'] ?? [$category, $privateCategory, $secondCategory];
 $seminar = ['id' => 201, 'slug' => 'achtsamkeit-test', 'title' => 'Achtsamkeit (Testseminar)', 'subtitle' => null, 'topic' => 'Lokale Vorschau', 'description' => 'Synthetische Beispieldaten', 'price' => '25.00', 'taxRate' => '0', 'locationType' => 'onsite', 'locationName' => 'Testpraxis', 'bannerUrl' => null, 'streetAndNumber' => 'Beispielweg 1', 'cityZip' => '10115', 'cityName' => 'Berlin', 'additionalInformation' => null, 'requireEmailConfirmation' => false, 'isInherited' => false, 'publicPageEnabled' => true, 'openOccurrences' => []];
@@ -52,7 +52,12 @@ if (preg_match('#/event-categories(?:/(\d+))?$#', $path, $match)) {
     if (($state['categories'] ?? '') === 'error') respond(['message' => 'Lokaler Testfehler: Kategorien nicht verfügbar.'], 503);
     $body = json_decode(file_get_contents('php://input'), true) ?: [];
     $method = $_SERVER['REQUEST_METHOD'];
-    if ($method === 'POST') { $body['id'] = time(); $categories[] = $body; }
+    if ($method === 'POST') {
+        // Like the API: a restricted category starts without its public channels.
+        $public = ($body['bookingAccess'] ?? '') === 'everyone';
+        $body += ['id' => time(), 'portalEnabled' => true, 'bookingLinkEnabled' => $public, 'widgetEnabled' => $public, 'publicBookingEnabled' => $public, 'privateBookingEnabled' => true];
+        $categories[] = $body;
+    }
     if ($method === 'PUT') { foreach ($categories as &$cat) { if ($cat['id'] === (int)$match[1]) $cat = array_merge($cat, $body); } unset($cat); }
     if ($method === 'DELETE') $categories = array_values(array_filter($categories, fn($cat) => $cat['id'] !== (int)$match[1]));
     if ($method !== 'GET') { $state['categoryData'] = $categories; file_put_contents($stateFile, json_encode($state), LOCK_EX); respond($body ?: ['success' => true]); }
@@ -68,7 +73,7 @@ if (preg_match('#^/therapists/1/bookings/501/(confirm|reject|cancel)$#', $path, 
 }
 if ($path === '/therapists/1/events') respond([]);
 if (preg_match('#^/events/[a-f0-9-]+$#', $path)) {
-    $visibleCategories = array_values(array_filter($categories, fn($cat) => !empty($cat['publicBookingEnabled'])));
+    $visibleCategories = array_values(array_filter($categories, fn($cat) => !empty($cat['widgetEnabled'])));
     if (isset($_GET['categories'])) {
         $selectedIds = array_map('intval', explode(',', $_GET['categories']));
         $visibleCategories = array_values(array_filter($visibleCategories, fn($cat) => in_array($cat['id'], $selectedIds, true)));

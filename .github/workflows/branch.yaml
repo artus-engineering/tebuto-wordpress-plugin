@@ -132,7 +132,8 @@ jobs:
           echo "== Quality gate"
           api "qualitygates/project_status?projectKey=${KEY}&${TARGET}" \
             | jq -r '.projectStatus | "status: \(.status)", (.conditions[]? | "\(.status)\t\(.metricKey)\t\(.comparator) \(.errorThreshold)\tactual \(.actualValue)")' || true
-          echo "== New issues"
-          api "issues/search?componentKeys=${KEY}&${TARGET}&inNewCodePeriod=true&resolved=false&ps=200&s=SEVERITY&asc=false" \
+          # Logs of this public repository are world-readable: never list open vulnerabilities here.
+          echo "== New bugs and code smells"
+          api "issues/search?componentKeys=${KEY}&${TARGET}&types=BUG,CODE_SMELL&inNewCodePeriod=true&resolved=false&ps=200&s=SEVERITY&asc=false" \
             | jq -r '"total: \(.total)", (.issues[]? | "\(.severity)\t\(.type)\t\(.rule)\t\(.component | sub("^[^:]*:"; "")):\(.line // 0)\t\(.message)")' || true
     if: ${{ github.event_name != 'pull_request' || (github.event.pull_request.head.repo.full_name == github.repository && github.actor != 'dependabot[bot]') }}

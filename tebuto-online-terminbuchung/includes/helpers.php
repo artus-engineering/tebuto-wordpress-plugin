@@ -361,6 +361,44 @@ function tebuto_get_widget_account_capabilities( ?int $user_id = null ): array {
 }
 
 /**
+ * Whether website widgets offer a category.
+ *
+ * API versions without booking channels only send publicBookingEnabled. With channels that flag also covers booking
+ * links, so widgetEnabled takes precedence.
+ *
+ * @param array $category API category row.
+ * @return bool
+ */
+function tebuto_category_is_widget_enabled( array $category ): bool {
+	return ! empty( $category['widgetEnabled'] ?? $category['publicBookingEnabled'] ?? false );
+}
+
+/**
+ * Whether only assigned clients may book a category in the client portal.
+ *
+ * The restriction never applies to website widgets or booking links: there the category stays bookable for everyone.
+ *
+ * @param array $category API category row.
+ * @return bool
+ */
+function tebuto_category_is_portal_restricted( array $category ): bool {
+	return 'restricted' === ( $category['bookingAccess'] ?? '' )
+		&& ! empty( $category['portalEnabled'] ?? $category['privateBookingEnabled'] ?? false );
+}
+
+/**
+ * Whether a category is the internal initial appointment ("Ersttermin") of another category.
+ *
+ * It follows the booking channels of its parent and cannot be selected on its own.
+ *
+ * @param array $category API category row.
+ * @return bool
+ */
+function tebuto_category_is_initial_appointment( array $category ): bool {
+	return ! empty( $category['parentCategoryId'] );
+}
+
+/**
  * CSS for the widget loading placeholder. Emitted once per request.
  *
  * @return string CSS rules.

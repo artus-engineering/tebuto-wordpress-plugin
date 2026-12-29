@@ -1,9 +1,8 @@
-export function isCategoryPublic(category) {
-	return category.bookingAccess ? category.bookingAccess === 'everyone' : Boolean(category.publicBookingEnabled)
+export function isCategoryWidgetSelectable(category) {
+	return Boolean(category.widgetSelectable)
 }
 
-export function isCategoryWidgetSelectable(category) {
-	return category.bookingAccess
-		? ['everyone', 'restricted'].includes(category.bookingAccess)
-		: Boolean(category.widgetSelectable ?? category.publicBookingEnabled)
+/** Only affects the client portal: in the widget a restricted category stays bookable for everyone. */
+export function isCategoryPortalRestricted(category) {
+	return Boolean(category.portalRestricted)
 }

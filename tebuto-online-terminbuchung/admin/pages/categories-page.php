@@ -112,8 +112,7 @@ function tebuto_categories_page(): void {
 										?>
 									</td>
 									<td>
-										<?php $booking_access = $category['bookingAccess'] ?? ( ! empty( $category['publicBookingEnabled'] ) ? 'everyone' : 'restricted' ); ?>
-										<span class="tebuto-badge tebuto-badge-info"><?php echo esc_html( 'everyone' === $booking_access ? __( 'Alle', 'tebuto-online-terminbuchung' ) : __( 'Eingeschränkt', 'tebuto-online-terminbuchung' ) ); ?></span>
+										<?php echo tebuto_ui_category_booking_badges( $category ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Helper escapes. ?>
 									</td>
 									<td>
 										<div class="tebuto-action-buttons">
@@ -202,13 +201,17 @@ function tebuto_categories_page(): void {
 							</div>
 						</div>
 
-						<div class="tebuto-modal-section">
-							<label for="category_booking_access"><?php esc_html_e( 'Buchbar für', 'tebuto-online-terminbuchung' ); ?></label>
-							<select id="category_booking_access" name="category_booking_access">
-								<option value="everyone"><?php esc_html_e( 'Von allen buchbar', 'tebuto-online-terminbuchung' ); ?></option>
-								<option value="restricted"><?php esc_html_e( 'Eingeschränkt buchbar', 'tebuto-online-terminbuchung' ); ?></option>
-							</select>
-							<p><?php esc_html_e( 'Eingeschränkte Kategorien sind nur für zugewiesene Klient:innen buchbar. Die Zuweisungen werden in Tebuto verwaltet. Bestehende Zuweisungen bleiben beim Moduswechsel erhalten.', 'tebuto-online-terminbuchung' ); ?></p>
+						<div class="tebuto-modal-section" id="tebuto-booking-access-section">
+							<h4><?php esc_html_e( 'Klientenportal', 'tebuto-online-terminbuchung' ); ?></h4>
+
+							<div class="tebuto-modal-field">
+								<label for="category_booking_access"><?php esc_html_e( 'Buchbar für', 'tebuto-online-terminbuchung' ); ?></label>
+								<select id="category_booking_access" name="category_booking_access" aria-describedby="category_booking_access_desc">
+									<option value="everyone"><?php esc_html_e( 'Von allen buchbar', 'tebuto-online-terminbuchung' ); ?></option>
+									<option value="restricted"><?php esc_html_e( 'Eingeschränkt buchbar', 'tebuto-online-terminbuchung' ); ?></option>
+								</select>
+								<span class="tebuto-switch-option-desc" id="category_booking_access_desc"><?php esc_html_e( 'Eingeschränkte Kategorien können im Klientenportal nur zugewiesene Klient:innen buchen. Im Website-Widget und über Buchungslinks gilt die Einschränkung nicht: Dort ist die Kategorie für alle buchbar, solange diese Buchungswege eingeschaltet sind. Buchungswege und Zuweisungen verwaltest du in Tebuto. Bestehende Zuweisungen bleiben beim Moduswechsel erhalten.', 'tebuto-online-terminbuchung' ); ?></span>
+							</div>
 						</div>
 
 						<div class="tebuto-modal-section">
@@ -282,6 +285,12 @@ function tebuto_categories_page(): void {
 		const colorPicker = $('#category_color');
 		const colorHex = $('#category_color_hex');
 
+		// An initial appointment follows its parent category, so it has no booking access of its own.
+		function setBookingAccess(value, isEditable) {
+			$('#category_booking_access').val(value).prop('disabled', !isEditable);
+			$('#tebuto-booking-access-section').toggle(isEditable);
+		}
+
 		// Sync color picker and hex input
 		colorPicker.on('input', function() {
 			colorHex.val($(this).val().toUpperCase());
@@ -334,7 +343,7 @@ function tebuto_categories_page(): void {
 			$('#category_duration').val(category.duration).prop('readonly', true);
 			$('#category_price').val(category.price);
 			$('#category_location').val(category.location);
-			$('#category_booking_access').val(category.bookingAccess || (category.publicBookingEnabled ? 'everyone' : 'restricted'));
+			setBookingAccess(category.bookingAccess === 'restricted' ? 'restricted' : 'everyone', !category.parentCategoryId);
 			$('#category_outage_fee').prop('checked', category.outageFeeEnabled);
 
 			// Outage fee options
@@ -368,7 +377,7 @@ function tebuto_categories_page(): void {
 			form[0].reset();
 			$('#category_color').val('#009087');
 			$('#category_color_hex').val('#009087');
-			$('#category_booking_access').val('everyone');
+			setBookingAccess('everyone', true);
 			$('#category_outage_fee_amount').val(0);
 			$('#category_outage_fee_hours').val(48);
 		}
@@ -522,6 +531,28 @@ function tebuto_handle_delete_category( Tebuto_API $api ): void {
 }
 
 /**
+ * Get and validate the posted booking access.
+ *
+ * @param bool $is_update Whether this is an update operation.
+ * @return string|null|WP_Error Booking access, null to keep the stored one, or an error.
+ */
+function tebuto_get_posted_booking_access( bool $is_update ) {
+	// Nonce verified in tebuto_handle_category_actions() before this is called.
+	// phpcs:disable WordPress.Security.NonceVerification.Missing
+	if ( ! isset( $_POST['category_booking_access'] ) ) {
+		return $is_update ? null : 'everyone';
+	}
+
+	$booking_access = sanitize_text_field( wp_unslash( $_POST['category_booking_access'] ) );
+	// phpcs:enable WordPress.Security.NonceVerification.Missing
+	if ( in_array( $booking_access, array( 'everyone', 'restricted' ), true ) ) {
+		return $booking_access;
+	}
+
+	return new WP_Error( 'invalid_booking_access', __( 'Der Buchungszugriff ist ungültig.', 'tebuto-online-terminbuchung' ) );
+}
+
+/**
  * Get and validate category form data.
  *
  * @param bool $is_update Whether this is an update operation.
@@ -535,7 +566,7 @@ function tebuto_get_category_form_data( bool $is_update = false ) {
 	$duration           = isset( $_POST['category_duration'] ) ? absint( $_POST['category_duration'] ) : 50;
 	$price              = isset( $_POST['category_price'] ) ? floatval( $_POST['category_price'] ) : 0;
 	$location           = isset( $_POST['category_location'] ) ? sanitize_text_field( wp_unslash( $_POST['category_location'] ) ) : 'not-fixed';
-	$booking_access     = isset( $_POST['category_booking_access'] ) ? sanitize_text_field( wp_unslash( $_POST['category_booking_access'] ) ) : 'everyone';
+	$booking_access     = tebuto_get_posted_booking_access( $is_update );
 	$outage_fee_enabled = isset( $_POST['category_outage_fee'] );
 	$outage_fee_amount  = isset( $_POST['category_outage_fee_amount'] ) ? floatval( $_POST['category_outage_fee_amount'] ) : 0;
 	$outage_fee_hours   = isset( $_POST['category_outage_fee_hours'] ) ? absint( $_POST['category_outage_fee_hours'] ) : 48;
@@ -545,8 +576,8 @@ function tebuto_get_category_form_data( bool $is_update = false ) {
 		return new WP_Error( 'missing_name', __( 'Bitte gib einen Namen ein.', 'tebuto-online-terminbuchung' ) );
 	}
 
-	if ( ! in_array( $booking_access, array( 'everyone', 'restricted' ), true ) ) {
-		return new WP_Error( 'invalid_booking_access', __( 'Der Buchungszugriff ist ungültig.', 'tebuto-online-terminbuchung' ) );
+	if ( is_wp_error( $booking_access ) ) {
+		return $booking_access;
 	}
 
 	$data = array(
@@ -554,7 +585,6 @@ function tebuto_get_category_form_data( bool $is_update = false ) {
 		'color'            => $color ? $color : TEBUTO_COLOR_FALLBACK,
 		'price'            => (string) $price,
 		'location'         => $location,
-		'bookingAccess'    => $booking_access,
 		'currency'         => 'EUR',
 		'taxRate'          => '0',
 		'paymentEnabled'   => false,
@@ -562,6 +592,10 @@ function tebuto_get_category_form_data( bool $is_update = false ) {
 		'outageFee'        => (string) $outage_fee_amount,
 		'outageFeeHours'   => $outage_fee_hours,
 	);
+
+	if ( null !== $booking_access ) {
+		$data['bookingAccess'] = $booking_access;
+	}
 
 	// Duration can only be set on create
 	if ( ! $is_update ) {
