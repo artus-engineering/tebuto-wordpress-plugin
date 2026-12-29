@@ -141,7 +141,7 @@ function tebuto_sanitize_widget_boolean_flags(): array {
 }
 
 /**
- * Sanitize widget categories from POST, defaulting to all public IDs when empty.
+ * Sanitize widget categories from POST, defaulting to all widget-selectable IDs when empty.
  *
  * @param int $user_id User ID.
  * @return string Comma-separated category IDs.
@@ -175,15 +175,15 @@ function tebuto_sanitize_widget_categories( int $user_id ): string {
 		return '';
 	}
 
-	$public_ids = array();
+	$selectable_ids = array();
 	foreach ( $all_categories as $category ) {
 		if ( ! empty( $category['id'] ) ) {
-			$public_ids[] = absint( $category['id'] );
+			$selectable_ids[] = absint( $category['id'] );
 		}
 	}
-	$public_ids = array_values( array_unique( array_filter( $public_ids ) ) );
+	$selectable_ids = array_values( array_unique( array_filter( $selectable_ids ) ) );
 
-	return empty( $public_ids ) ? '' : implode( ',', $public_ids );
+	return empty( $selectable_ids ) ? '' : implode( ',', $selectable_ids );
 }
 
 /**

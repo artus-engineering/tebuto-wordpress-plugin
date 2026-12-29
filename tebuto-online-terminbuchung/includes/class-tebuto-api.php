@@ -521,31 +521,30 @@ class Tebuto_API {
 		string $therapist_name,
 		bool $is_from_subaccount
 	): array {
-		$name                   = $category['name'] ?? __( 'Unbenannt', 'tebuto-online-terminbuchung' );
-		$display_name           = $is_from_subaccount && $therapist_name !== ''
+		$name         = $category['name'] ?? __( 'Unbenannt', 'tebuto-online-terminbuchung' );
+		$display_name = $is_from_subaccount && $therapist_name !== ''
 			? sprintf( '%s (%s)', $name, $therapist_name )
 			: $name;
-		$public_booking_enabled = ! empty( $category['publicBookingEnabled'] );
 
 		return array_merge(
 			$category,
 			array(
-				'id'                   => $category['id'] ?? 0,
-				'name'                 => $name,
-				'displayName'          => $display_name,
-				'color'                => $category['color'] ?? TEBUTO_COLOR_FALLBACK,
-				'therapistId'          => $therapist_id,
-				'therapistName'        => $therapist_name,
-				'isFromSubaccount'     => $is_from_subaccount,
-				'isInheritedCategory'  => ! empty( $category['isInheritedCategory'] ),
-				'publicBookingEnabled' => $public_booking_enabled,
-				'widgetSelectable'     => $public_booking_enabled,
+				'id'                  => $category['id'] ?? 0,
+				'name'                => $name,
+				'displayName'         => $display_name,
+				'color'               => $category['color'] ?? TEBUTO_COLOR_FALLBACK,
+				'therapistId'         => $therapist_id,
+				'therapistName'       => $therapist_name,
+				'isFromSubaccount'    => $is_from_subaccount,
+				'isInheritedCategory' => ! empty( $category['isInheritedCategory'] ),
+				'widgetSelectable'    => tebuto_category_is_widget_enabled( $category ),
+				'portalRestricted'    => tebuto_category_is_portal_restricted( $category ),
 			)
 		);
 	}
 
 	/**
-	 * Sort aggregated categories for plugin UIs: public first, then by display name.
+	 * Sort aggregated categories for plugin UIs: widget-selectable first, then by display name.
 	 *
 	 * @param array $categories Aggregated category rows.
 	 * @return array
@@ -554,9 +553,9 @@ class Tebuto_API {
 		usort(
 			$categories,
 			static function ( array $a, array $b ): int {
-				$public_compare = ( empty( $a['widgetSelectable'] ) ? 1 : 0 ) <=> ( empty( $b['widgetSelectable'] ) ? 1 : 0 );
-				if ( $public_compare !== 0 ) {
-					return $public_compare;
+				$widget_compare = ( empty( $a['widgetSelectable'] ) ? 1 : 0 ) <=> ( empty( $b['widgetSelectable'] ) ? 1 : 0 );
+				if ( $widget_compare !== 0 ) {
+					return $widget_compare;
 				}
 
 				return strcasecmp(
@@ -584,6 +583,10 @@ class Tebuto_API {
 		$result = array();
 		if ( is_array( $main_categories ) ) {
 			foreach ( $main_categories as $category ) {
+				if ( tebuto_category_is_initial_appointment( $category ) ) {
+					continue;
+				}
+
 				$result[] = $this->map_aggregated_category_row(
 					$category,
 					$this->therapist_id,
@@ -622,7 +625,7 @@ class Tebuto_API {
 
 			$therapist_name = $therapist['name'] ?? '';
 			foreach ( $sub_categories as $category ) {
-				if ( ! empty( $category['isInheritedCategory'] ) ) {
+				if ( ! empty( $category['isInheritedCategory'] ) || tebuto_category_is_initial_appointment( $category ) ) {
 					continue;
 				}
 
@@ -641,8 +644,9 @@ class Tebuto_API {
 	/**
 	 * Aggregate all event categories for the manager account and subaccounts.
 	 *
-	 * Includes every category for display in the plugin. Non-public rows stay visible
-	 * but are marked with widgetSelectable=false. Subaccount inherited mirrors are omitted.
+	 * Includes every category for display in the plugin. Rows the widget does not offer stay visible
+	 * but are marked with widgetSelectable=false. Subaccount inherited mirrors and internal initial
+	 * appointments are omitted.
 	 *
 	 * @return array|WP_Error
 	 */
@@ -665,7 +669,7 @@ class Tebuto_API {
 	/**
 	 * Aggregate widget-selectable categories for the manager account and subaccounts.
 	 *
-	 * Public categories from the main therapist plus non-inherited public categories
+	 * Categories of the main therapist that website widgets offer, plus the non-inherited ones
 	 * owned by subaccounts. Subaccount rows use "Name (Therapist)" labels.
 	 *
 	 * @return array|WP_Error

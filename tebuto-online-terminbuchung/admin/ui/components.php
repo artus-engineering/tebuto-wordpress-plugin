@@ -202,6 +202,27 @@ function tebuto_ui_badge( string $label, string $tone = 'default' ): string {
 }
 
 /**
+ * Render the booking badges of a category: whether the website widget offers it and whether the portal is restricted.
+ *
+ * @param array $category API category row.
+ * @return string
+ */
+function tebuto_ui_category_booking_badges( array $category ): string {
+	if ( tebuto_category_is_initial_appointment( $category ) ) {
+		return tebuto_ui_badge( __( 'Ersttermin', 'tebuto-online-terminbuchung' ), 'default' );
+	}
+
+	$badges = tebuto_category_is_widget_enabled( $category )
+		? tebuto_ui_badge( __( 'Im Widget', 'tebuto-online-terminbuchung' ), 'success' )
+		: tebuto_ui_badge( __( 'Nicht im Widget', 'tebuto-online-terminbuchung' ), 'warning' );
+	if ( tebuto_category_is_portal_restricted( $category ) ) {
+		$badges .= ' ' . tebuto_ui_badge( __( 'Portal eingeschränkt', 'tebuto-online-terminbuchung' ), 'info' );
+	}
+
+	return $badges;
+}
+
+/**
  * Render an admonition / notice card.
  *
  * @param array{title?: string, body?: string, tone?: string, icon?: string, actions_html?: string, class?: string} $args Admonition args.

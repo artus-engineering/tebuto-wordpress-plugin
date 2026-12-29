@@ -224,7 +224,7 @@ function tebuto_render_dashboard_category_item( array $category ): void {
 	$is_widget_selectable = ! empty( $category['widgetSelectable'] );
 	echo '<li class="tebuto-category-item' . ( $is_widget_selectable ? '' : ' tebuto-category-item--unavailable' ) . '"';
 	if ( ! $is_widget_selectable ) {
-		echo ' title="' . esc_attr__( 'Nur öffentliche Kategorien können im WordPress-Widget verwendet werden.', 'tebuto-online-terminbuchung' ) . '"';
+		echo ' title="' . esc_attr__( 'Das Website-Widget ist für diese Kategorie ausgeschaltet. Du kannst es in Tebuto einschalten.', 'tebuto-online-terminbuchung' ) . '"';
 	}
 	echo '>';
 	echo '<div class="tebuto-category-color" style="background-color: ' . esc_attr( $category['color'] ) . '"></div>';
@@ -233,13 +233,7 @@ function tebuto_render_dashboard_category_item( array $category ): void {
 	echo '<span class="tebuto-category-meta">' . esc_html( $category['duration'] ) . ' ' . esc_html__( 'Min.', 'tebuto-online-terminbuchung' );
 	echo ' · ' . esc_html( number_format( (float) $category['price'], 2, ',', '.' ) ) . ' €</span>';
 	echo '</div><div class="tebuto-category-badges">';
-	$badge = $is_widget_selectable
-		? tebuto_ui_badge( __( 'Öffentlich', 'tebuto-online-terminbuchung' ), 'success' )
-		: tebuto_ui_badge( __( 'Nicht öffentlich', 'tebuto-online-terminbuchung' ), 'warning' );
-	echo $badge; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Helper escapes.
-	if ( ! empty( $category['privateBookingEnabled'] ) ) {
-		echo tebuto_ui_badge( __( 'Privat', 'tebuto-online-terminbuchung' ), 'info' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Helper escapes.
-	}
+	echo tebuto_ui_category_booking_badges( $category ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Helper escapes.
 	echo '</div></li>';
 }
 

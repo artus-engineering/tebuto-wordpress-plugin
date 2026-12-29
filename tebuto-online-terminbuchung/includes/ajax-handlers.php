@@ -298,14 +298,14 @@ function tebuto_ajax_get_categories(): void {
 	if ( is_array( $categories ) ) {
 		foreach ( $categories as $category ) {
 			$result[] = array(
-				'id'                   => $category['id'] ?? 0,
-				'name'                 => $category['displayName'] ?? ( $category['name'] ?? __( 'Unbenannt', 'tebuto-online-terminbuchung' ) ),
-				'color'                => $category['color'] ?? TEBUTO_COLOR_FALLBACK,
-				'therapistId'          => $category['therapistId'] ?? 0,
-				'therapistName'        => $category['therapistName'] ?? '',
-				'isFromSubaccount'     => ! empty( $category['isFromSubaccount'] ),
-				'publicBookingEnabled' => ! empty( $category['publicBookingEnabled'] ),
-				'widgetSelectable'     => ! empty( $category['widgetSelectable'] ),
+				'id'               => $category['id'] ?? 0,
+				'name'             => $category['displayName'] ?? ( $category['name'] ?? __( 'Unbenannt', 'tebuto-online-terminbuchung' ) ),
+				'color'            => $category['color'] ?? TEBUTO_COLOR_FALLBACK,
+				'therapistId'      => $category['therapistId'] ?? 0,
+				'therapistName'    => $category['therapistName'] ?? '',
+				'isFromSubaccount' => ! empty( $category['isFromSubaccount'] ),
+				'widgetSelectable' => ! empty( $category['widgetSelectable'] ),
+				'portalRestricted' => ! empty( $category['portalRestricted'] ),
 			);
 		}
 	}

@@ -3,6 +3,7 @@ import { Button, PanelBody, TextareaControl } from '@wordpress/components'
 import { __ } from '@wordpress/i18n'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { buildShortcode } from './attributeMap'
+import { isCategoryWidgetSelectable } from './categoryAccess'
 import CategoryPicker from './components/CategoryPicker'
 import ColorSettings from './components/ColorSettings'
 import ConnectionPlaceholder from './components/ConnectionPlaceholder'
@@ -14,10 +15,6 @@ import { getTebutoData } from './theme'
 import useCategories from './useCategories'
 import useSeminars from './useSeminars'
 import useWidgetPreview from './useWidgetPreview'
-
-export function isCategoryWidgetSelectable(category) {
-	return Boolean(category.widgetSelectable ?? category.publicBookingEnabled)
-}
 
 function applyPreset(setAttributes, preset) {
 	setAttributes({
