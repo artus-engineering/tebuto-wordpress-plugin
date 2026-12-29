@@ -9,18 +9,24 @@ if (in_array($origin, ['http://localhost:8000', 'http://127.0.0.1:8000', 'null']
 header('Access-Control-Allow-Headers: Content-Type, Authorization');
 header('Access-Control-Allow-Methods: GET, POST, PUT, PATCH, DELETE, OPTIONS');
 if ($_SERVER['REQUEST_METHOD'] === 'OPTIONS') { exit; }
-if ($path === '/assets/altcha.min.js') {
+if (preg_match('#^/assets/(altcha-[\d.]+\.js)$#', $path, $match) && is_file('/local-assets/' . $match[1])) {
     header('Content-Type: application/javascript');
-    readfile('/local-assets/altcha.min.js');
+    readfile('/local-assets/' . $match[1]);
     exit;
 }
-if (preg_match('#^/widget/(booking|seminars)\.js$#', $path, $match)) {
-    header('Content-Type: application/javascript');
-    $file = '/widgets/' . $match[1] . '.js';
+// The entry files (/widget/booking.js) are loaders; code, styles and fonts live in one directory per widget (/booking/...).
+if (preg_match('#^/(?:widget/)?((?:booking|seminars)(?:/[\w-]+)*\.(js|css|svg|ttf|woff2))$#', $path, $match)) {
+    $types = ['js' => 'application/javascript', 'css' => 'text/css', 'svg' => 'image/svg+xml', 'ttf' => 'font/ttf', 'woff2' => 'font/woff2'];
+    header('Content-Type: ' . $types[$match[2]]);
+    $file = '/widgets/' . $match[1];
     if (!is_file($file)) { http_response_code(503); echo 'throw new Error("Build the real Tebuto widgets first")'; exit; }
-    // Keep the built React implementation; substitute service origins for isolation.
-    $bundle = str_replace('https://cdn.jsdelivr.net/npm/altcha/dist/altcha.min.js', 'http://localhost:8001/assets/altcha.min.js', file_get_contents($file));
-    echo preg_replace('#https://(?:api\.|bff\.|widget\.|termin\.|link\.)?tebuto\.(?:local|dev|de)#', 'http://localhost:8001', $bundle);
+    $content = file_get_contents($file);
+    if ($match[2] === 'js' || $match[2] === 'css') {
+        // Keep the built React implementation; substitute service origins for isolation.
+        $content = preg_replace('#https://cdn\.jsdelivr\.net/npm/altcha@([\d.]+)/dist/altcha\.js#', 'http://localhost:8001/assets/altcha-$1.js', $content);
+        $content = preg_replace('#https://(?:api\.|bff\.|widget\.|termin\.|link\.)?tebuto\.(?:local|dev|de)#', 'http://localhost:8001', $content);
+    }
+    echo $content;
     exit;
 }
 header('Content-Type: application/json');
