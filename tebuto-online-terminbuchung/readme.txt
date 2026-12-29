@@ -121,7 +121,10 @@ Unter **Tebuto → Shortcode** kannst du Farben, Theme-Presets, Kategorienfilter
 == Changelog ==
 
 = 2.5.2 =
-* Wartungs-Update: Abhängigkeiten und pnpm-Toolchain aktualisiert.
+* **Neu: Buchungszugriff für Kategorien** – Kategorien sind im Klientenportal wahlweise von allen oder nur von zugewiesenen Klient:innen buchbar; im Website-Widget und über Buchungslinks gilt die Einschränkung nicht
+* **Verbesserung: Kategorienauswahl** – Im Widget auswählbar sind nur Kategorien, für die das Website-Widget in Tebuto eingeschaltet ist; neue Kennzeichnungen wie „Im Widget“ und „Portal eingeschränkt“ zeigen den Status
+* **Korrektur: Kategorien bearbeiten** – Online-Zahlung und Steuersatz aus Tebuto bleiben beim Speichern erhalten; der Betrag des Ausfallhonorars wird korrekt gespeichert
+* **Wartung** – Abhängigkeiten und pnpm-Toolchain aktualisiert
 
 = 2.5.1 =
 * TODO: Add changelog entries
@@ -225,7 +228,7 @@ Unter **Tebuto → Shortcode** kannst du Farben, Theme-Presets, Kategorienfilter
 == Upgrade Notice ==
 
 = 2.5.2 =
-Routine dependency maintenance release; no user-facing feature changes.
+Neuer Buchungszugriff für Kategorien im Klientenportal, klarere Kategorienauswahl für das Widget und Korrekturen beim Bearbeiten von Kategorien.
 
 = 2.5.1 =
 TODO: Add upgrade notice
