@@ -4,7 +4,7 @@ Tags: Praxissoftware, Terminbuchung, Therapie, Buchungswidget, Kalender
 Requires at least: 5.0
 Tested up to: 6.9
 Requires PHP: 7.4
-Stable tag: 2.5.3
+Stable tag: 2.5.2
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -120,11 +120,11 @@ Unter **Tebuto → Shortcode** kannst du Farben, Theme-Presets, Kategorienfilter
 
 == Changelog ==
 
-= 2.5.3 =
-* Wartungs-Update: Abhängigkeiten und pnpm-Toolchain aktualisiert.
-
 = 2.5.2 =
-* TODO: Add changelog entries
+* **Neu: Buchungszugriff für Kategorien** – Kategorien sind im Klientenportal wahlweise von allen oder nur von zugewiesenen Klient:innen buchbar; im Website-Widget und über Buchungslinks gilt die Einschränkung nicht
+* **Verbesserung: Kategorienauswahl** – Im Widget auswählbar sind nur Kategorien, für die das Website-Widget in Tebuto eingeschaltet ist; neue Kennzeichnungen wie „Im Widget“ und „Portal eingeschränkt“ zeigen den Status
+* **Korrektur: Kategorien bearbeiten** – Online-Zahlung und Steuersatz aus Tebuto bleiben beim Speichern erhalten; der Betrag des Ausfallhonorars wird korrekt gespeichert
+* **Wartung** – Abhängigkeiten und pnpm-Toolchain aktualisiert
 
 = 2.5.1 =
 * TODO: Add changelog entries
@@ -227,11 +227,8 @@ Unter **Tebuto → Shortcode** kannst du Farben, Theme-Presets, Kategorienfilter
 
 == Upgrade Notice ==
 
-= 2.5.3 =
-Routine dependency maintenance release; no user-facing feature changes.
-
 = 2.5.2 =
-TODO: Add upgrade notice
+Neuer Buchungszugriff für Kategorien im Klientenportal, klarere Kategorienauswahl für das Widget und Korrekturen beim Bearbeiten von Kategorien.
 
 = 2.5.1 =
 TODO: Add upgrade notice
