@@ -31,7 +31,7 @@
     "test:e2e:ui": "playwright test --ui",
     "test:e2e:install": "playwright install chromium",
     "dev:preview": "./scripts/dev-preview.sh",
-    "test:unit": "node --test tebuto-online-terminbuchung/block/src/shared/*.test.js && php tests/unit/category-access.php"
+    "test:unit": "node --test tebuto-online-terminbuchung/block/src/shared/*.test.js && php tests/unit/category-access.php && php tests/unit/booking-render.php"
   },
   "repository": {
     "type": "git",
