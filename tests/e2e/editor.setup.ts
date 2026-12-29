@@ -4,6 +4,8 @@ test('create and save real Gutenberg booking and seminar blocks for the public r
 	await login(page)
 	await page.goto(preview().pages.blocks.editURL)
 	await expect.poll(() => page.evaluate(() => Boolean(window.wp?.blocks.getBlockType('tebuto/seminare')))).toBe(true)
+	// The editor replaces its blocks with the stored page content once that has loaded.
+	await expect.poll(() => page.evaluate(() => window.wp.data.select('core/block-editor').getBlocks().length)).toBeGreaterThan(0)
 	// Exercise registered block serialization and WordPress persistence, not a handwritten HTML stand-in.
 	await page.evaluate(async () => {
 		const wp = window.wp

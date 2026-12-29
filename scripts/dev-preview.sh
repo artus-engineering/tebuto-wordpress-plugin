@@ -10,8 +10,15 @@ if [ ! -s ../webapp/public/widget/booking.js ] || [ ! -s ../webapp/public/widget
   exit 1
 fi
 mkdir -p .local-preview/assets .local-preview/service-state
-if [ ! -s .local-preview/assets/altcha.min.js ]; then
-  curl -fLsS https://cdn.jsdelivr.net/npm/altcha/dist/altcha.min.js -o .local-preview/assets/altcha.min.js
+# The widget pins Altcha by version and integrity hash, so serve exactly that file.
+altcha_version=$(grep -rhoE 'npm/altcha@[0-9.]+/dist/altcha\.js' ../webapp/public/widget/booking | sed -E 's#.*@([0-9.]+)/.*#\1#' | sort -u || true)
+if ! [[ "$altcha_version" =~ ^[0-9.]+$ ]]; then
+  echo 'Expected exactly one pinned Altcha version in the booking widget. Rebuild it: (cd ../webapp && node build-widget.mjs local)' >&2
+  exit 1
+fi
+altcha_file=".local-preview/assets/altcha-$altcha_version.js"
+if [ ! -s "$altcha_file" ]; then
+  curl -fLsS "https://cdn.jsdelivr.net/npm/altcha@$altcha_version/dist/altcha.js" -o "$altcha_file"
 fi
 docker compose --profile preview up -d wordpress tebuto-mock
 for i in $(seq 1 60); do

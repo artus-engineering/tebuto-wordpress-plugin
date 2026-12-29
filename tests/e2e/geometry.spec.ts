@@ -54,6 +54,8 @@ for (const width of [1440, 390]) {
 		expect(slotGeometry.justifyContent).toBe('center')
 
 		const filter = widget.getByTestId('booking-filter-trigger')
+		// The calendar slides in inside a clipping container; a trial click waits until it has stopped moving.
+		await filter.click({ trial: true })
 		// Tab from the preceding real control so :focus-visible reflects keyboard use.
 		await widget.getByRole('button', { name: 'Ändern', exact: true }).press('Tab')
 		await expect(filter).toBeFocused()
