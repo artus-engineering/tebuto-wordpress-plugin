@@ -4,6 +4,7 @@ packages:
 # Transitive fixes (@wordpress/scripts / jest / eslint); remove when upstream lockfiles ship patched versions.
 overrides:
   css-what: '>=8.1.0' # GHSA-9j36-46c5-8qff, GHSA-4x64-245j-54h4 — transitive via @wordpress/scripts/webpack/svgo
+  domutils: '>=4.1.0' # GHSA-qx47-vpjg-465w, GHSA-f3vc-4w2g-4762, GHSA-5pwf-qwq7-cwxj, GHSA-pvqx-4ghw-x6gp — transitive via svgo/css-select
   glob: '>=14.0.2'
   js-yaml: '>=5.4.1'
   katex: '>=0.18.2'
@@ -26,14 +27,14 @@ allowBuilds:
   unrs-resolver: false
 
 minimumReleaseAgeExclude:
-  - '@biomejs/biome@2.6.11'
-  - '@biomejs/cli-android-arm64@2.6.11'
-  - '@biomejs/cli-android-x64@2.6.11'
-  - '@biomejs/cli-darwin-arm64@2.6.11'
-  - '@biomejs/cli-darwin-x64@2.6.11'
-  - '@biomejs/cli-linux-arm64-musl@2.6.11'
-  - '@biomejs/cli-linux-arm64@2.6.11'
-  - '@biomejs/cli-linux-x64-musl@2.6.11'
-  - '@biomejs/cli-linux-x64@2.6.11'
-  - '@biomejs/cli-win32-arm64@2.6.11'
-  - '@biomejs/cli-win32-x64@2.6.11'
+  - '@biomejs/biome@2.6.12'
+  - '@biomejs/cli-android-arm64@2.6.12'
+  - '@biomejs/cli-android-x64@2.6.12'
+  - '@biomejs/cli-darwin-arm64@2.6.12'
+  - '@biomejs/cli-darwin-x64@2.6.12'
+  - '@biomejs/cli-linux-arm64-musl@2.6.12'
+  - '@biomejs/cli-linux-arm64@2.6.12'
+  - '@biomejs/cli-linux-x64-musl@2.6.12'
+  - '@biomejs/cli-linux-x64@2.6.12'
+  - '@biomejs/cli-win32-arm64@2.6.12'
+  - '@biomejs/cli-win32-x64@2.6.12'
