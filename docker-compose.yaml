@@ -1,8 +1,8 @@
 # Local WordPress. The preview profile uses synthetic API data only.
 services:
   wordpress:
-    # WordPress 6.9.1 / PHP 8.3.30; verified multi-architecture index.
-    image: wordpress@sha256:1b5fee9f90d12c7fcba8b0bcb0f9d94166daa1086b7559def66d62e5c9b7c947
+    # WordPress 6.9.4 / PHP 8.3.31; verified multi-architecture index.
+    image: wordpress@sha256:5d2c212561c4b5442ebc4d98933a9cbadcf3dee8888ed3fd9ed44667c27cc905
     ports:
       - "127.0.0.1:8000:80"
     volumes:
@@ -22,7 +22,7 @@ services:
       - "therapists.api.tebuto.local:host-gateway"
 
   db:
-    image: mariadb:10.11@sha256:7f22313fc130a377a44999965bcb0a08dd5b21e8502824c1b864f792f9bc66ab
+    image: mariadb:10.11@sha256:c337adf7a93246ddfda55015e45c8c7a0c7cb04674e4fcde7f8c471dd4f1cf71
     environment:
       MYSQL_ROOT_PASSWORD: example
       MYSQL_DATABASE: wordpress
@@ -37,7 +37,7 @@ services:
 
   wpcli:
     # WP-CLI 2.12.0; verified multi-architecture index.
-    image: wordpress@sha256:36243da432a0f0a3b56dc3240ecee9b159108d71305e7c064d987a20a465bfde
+    image: wordpress@sha256:fc50189ac8d3256891d0d964f8d80cf62189eb6262f53c7fd8bfc40debd71029
     profiles: [tools]
     user: "0:0"
     volumes:
@@ -49,8 +49,8 @@ services:
       WP_CLI_ALLOW_ROOT: "1"
 
   tebuto-mock:
-    # WordPress 6.9.1 / PHP 8.3.30; verified multi-architecture index.
-    image: wordpress@sha256:1b5fee9f90d12c7fcba8b0bcb0f9d94166daa1086b7559def66d62e5c9b7c947
+    # WordPress 6.9.4 / PHP 8.3.31; verified multi-architecture index.
+    image: wordpress@sha256:5d2c212561c4b5442ebc4d98933a9cbadcf3dee8888ed3fd9ed44667c27cc905
     profiles: [preview]
     entrypoint: [php, -S, "0.0.0.0:8001", /scripts/local-service.php]
     environment:

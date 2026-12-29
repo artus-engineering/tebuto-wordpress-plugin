@@ -50,7 +50,7 @@ From the Tebuto monorepo checkout, build the actual widgets once:
 ```
 
 The Compose images are pinned to tested multi-architecture image digests:
-WordPress 6.9.1 with PHP 8.3.30, WP-CLI 2.12.0, and MariaDB 10.11. Docker chooses
+WordPress 6.9.4 with PHP 8.3.31, WP-CLI 2.12.0, and MariaDB 10.11. Docker chooses
 the native ARM64 or AMD64 image; no emulation override is required.
 The preview disables automatic core updates. Existing `wordpress/` files are
 persistent and may differ from the pinned image. Check the actual core with
