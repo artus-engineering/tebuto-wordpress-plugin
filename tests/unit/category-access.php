@@ -1,5 +1,5 @@
 <?php
-/** Category visibility contract against synthetic API responses: php tests/unit/category-access.php */
+/** Category contract against synthetic API responses: php tests/unit/category-access.php */
 define('ABSPATH', __DIR__);
 define('TEBUTO_API_URL', 'https://api.example.test');
 define('TEBUTO_SSL_VERIFY', true);
@@ -117,8 +117,8 @@ $responses['/therapists/2/event-categories'] = [
 check_same([1, 3, 21], default_selection(), 'Default selection with subaccounts');
 $attrs = tebuto_enrich_attrs_for_subaccount_categories([], 1, '3,21');
 $mapped = json_decode(html_entity_decode($attrs['data-configured-categories'], ENT_QUOTES, 'UTF-8'), true);
-$from_subaccount = array_column( $mapped, 'isFromSubaccount', 'id' );
-ksort( $from_subaccount );
+$from_subaccount = array_column($mapped, 'isFromSubaccount', 'id');
+ksort($from_subaccount);
 check_same([3 => false, 21 => true], $from_subaccount, 'Subaccount metadata');
 unset($responses['/users/5/managed-users']);
 
@@ -140,4 +140,22 @@ check_same('everyone', tebuto_get_category_form_data()['bookingAccess'], 'New ca
 check_same(false, array_key_exists('bookingAccess', tebuto_get_category_form_data(true)), 'An update without the field must keep the stored access');
 $_POST = $form + ['category_booking_access' => 'nobody'];
 check_same('invalid_booking_access', tebuto_get_category_form_data(true)->get_error_code(), 'Unknown booking access');
-echo "Category access checks passed\n";
+
+// Payment and tax are set in Tebuto: an update must not send them, a new category needs the API's required defaults.
+$_POST = $form;
+check_same([], array_values(array_intersect(['currency', 'taxRate', 'paymentEnabled', 'duration'], array_keys(tebuto_get_category_form_data(true)))), 'An update must keep payment, tax and duration');
+$created = tebuto_get_category_form_data();
+check_same(['EUR', '0', false, 50], [$created['currency'], $created['taxRate'], $created['paymentEnabled'], $created['duration']], 'Defaults of a new category');
+
+/** The cancellation fee fields the API receives for the posted values. */
+function outage_fee($post, $isUpdate) {
+    global $form;
+    $_POST = $form + $post;
+    return array_filter(tebuto_get_category_form_data($isUpdate), function ($key) { return strpos($key, 'outageFee') === 0; }, ARRAY_FILTER_USE_KEY);
+}
+foreach ([false, true] as $isUpdate) {
+    $fee = ['category_outage_fee_amount' => '72.5', 'category_outage_fee_hours' => '24'];
+    check_same(['outageFeeEnabled' => true, 'outageFeePrice' => '72.50', 'outageFeeHours' => 24], outage_fee($fee + ['category_outage_fee' => '1'], $isUpdate), 'Cancellation fee on');
+    check_same(['outageFeeEnabled' => false, 'outageFeePrice' => null, 'outageFeeHours' => null], outage_fee($fee, $isUpdate), 'Cancellation fee off');
+}
+echo "Category checks passed\n";

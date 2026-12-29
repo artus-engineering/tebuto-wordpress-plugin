@@ -434,17 +434,6 @@ function tebuto_handle_seminar_actions( Tebuto_API $api ): void {
 }
 
 /**
- * Normalize a decimal form value to a 2-digit string.
- *
- * @param mixed $value Raw value.
- * @return string
- */
-function tebuto_normalize_decimal( $value ): string {
-	$number = is_numeric( $value ) ? (float) $value : 0.0;
-	return number_format( $number, 2, '.', '' );
-}
-
-/**
  * Convert a datetime-local value to an ISO-8601 string in the WP timezone.
  *
  * @param string $value datetime-local value (Y-m-d\TH:i).

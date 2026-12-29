@@ -361,6 +361,17 @@ function tebuto_get_widget_account_capabilities( ?int $user_id = null ): array {
 }
 
 /**
+ * Normalize a decimal form value to a 2-digit string.
+ *
+ * @param mixed $value Raw value.
+ * @return string
+ */
+function tebuto_normalize_decimal( $value ): string {
+	$number = is_numeric( $value ) ? (float) $value : 0.0;
+	return number_format( $number, 2, '.', '' );
+}
+
+/**
  * Whether website widgets offer a category.
  *
  * API versions without booking channels only send publicBookingEnabled. With channels that flag also covers booking

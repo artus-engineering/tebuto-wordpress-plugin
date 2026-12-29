@@ -347,7 +347,7 @@ function tebuto_categories_page(): void {
 			$('#category_outage_fee').prop('checked', category.outageFeeEnabled);
 
 			// Outage fee options
-			$('#category_outage_fee_amount').val(category.outageFee || 0);
+			$('#category_outage_fee_amount').val(category.outageFeePrice || 0);
 			$('#category_outage_fee_hours').val(category.outageFeeHours || 48);
 
 			// Show/hide outage fee options
@@ -585,21 +585,22 @@ function tebuto_get_category_form_data( bool $is_update = false ) {
 		'color'            => $color ? $color : TEBUTO_COLOR_FALLBACK,
 		'price'            => (string) $price,
 		'location'         => $location,
-		'currency'         => 'EUR',
-		'taxRate'          => '0',
-		'paymentEnabled'   => false,
 		'outageFeeEnabled' => $outage_fee_enabled,
-		'outageFee'        => (string) $outage_fee_amount,
-		'outageFeeHours'   => $outage_fee_hours,
+		'outageFeePrice'   => $outage_fee_enabled && $outage_fee_amount > 0 ? tebuto_normalize_decimal( $outage_fee_amount ) : null,
+		'outageFeeHours'   => $outage_fee_enabled && $outage_fee_hours > 0 ? $outage_fee_hours : null,
 	);
 
 	if ( null !== $booking_access ) {
 		$data['bookingAccess'] = $booking_access;
 	}
 
-	// Duration can only be set on create
+	// The API requires these on create. The form does not offer them for existing categories, so an update leaves them
+	// out: the API then keeps the duration and the payment and tax settings made in Tebuto.
 	if ( ! $is_update ) {
-		$data['duration'] = $duration;
+		$data['duration']       = $duration;
+		$data['currency']       = 'EUR';
+		$data['taxRate']        = '0';
+		$data['paymentEnabled'] = false;
 	}
 
 	return $data;
