@@ -117,7 +117,9 @@ $responses['/therapists/2/event-categories'] = [
 check_same([1, 3, 21], default_selection(), 'Default selection with subaccounts');
 $attrs = tebuto_enrich_attrs_for_subaccount_categories([], 1, '3,21');
 $mapped = json_decode(html_entity_decode($attrs['data-configured-categories'], ENT_QUOTES, 'UTF-8'), true);
-check_same([3 => false, 21 => true], array_column($mapped, 'isFromSubaccount', 'id'), 'Subaccount metadata');
+$from_subaccount = array_column( $mapped, 'isFromSubaccount', 'id' );
+ksort( $from_subaccount );
+check_same([3 => false, 21 => true], $from_subaccount, 'Subaccount metadata');
 unset($responses['/users/5/managed-users']);
 
 // API versions without booking channels: a non-public category is never offered in the widget.
