@@ -553,6 +553,26 @@ function tebuto_get_posted_booking_access( bool $is_update ) {
 }
 
 /**
+ * Get the posted cancellation fee. Amount and deadline are cleared while the fee is off, like in Tebuto.
+ *
+ * @return array{outageFeeEnabled: bool, outageFeePrice: string|null, outageFeeHours: int|null}
+ */
+function tebuto_get_posted_outage_fee(): array {
+	// Nonce verified in tebuto_handle_category_actions() before this is called.
+	// phpcs:disable WordPress.Security.NonceVerification.Missing
+	$enabled = isset( $_POST['category_outage_fee'] );
+	$amount  = isset( $_POST['category_outage_fee_amount'] ) ? floatval( $_POST['category_outage_fee_amount'] ) : 0;
+	$hours   = isset( $_POST['category_outage_fee_hours'] ) ? absint( $_POST['category_outage_fee_hours'] ) : 48;
+	// phpcs:enable WordPress.Security.NonceVerification.Missing
+
+	return array(
+		'outageFeeEnabled' => $enabled,
+		'outageFeePrice'   => $enabled && $amount > 0 ? tebuto_normalize_decimal( $amount ) : null,
+		'outageFeeHours'   => $enabled && $hours > 0 ? $hours : null,
+	);
+}
+
+/**
  * Get and validate category form data.
  *
  * @param bool $is_update Whether this is an update operation.
@@ -561,15 +581,12 @@ function tebuto_get_posted_booking_access( bool $is_update ) {
 function tebuto_get_category_form_data( bool $is_update = false ) {
 	// Nonce verified in tebuto_handle_category_actions() before this is called.
 	// phpcs:disable WordPress.Security.NonceVerification.Missing
-	$name               = isset( $_POST['category_name'] ) ? sanitize_text_field( wp_unslash( $_POST['category_name'] ) ) : '';
-	$color              = isset( $_POST['category_color'] ) ? sanitize_hex_color( wp_unslash( $_POST['category_color'] ) ) : TEBUTO_COLOR_FALLBACK;
-	$duration           = isset( $_POST['category_duration'] ) ? absint( $_POST['category_duration'] ) : 50;
-	$price              = isset( $_POST['category_price'] ) ? floatval( $_POST['category_price'] ) : 0;
-	$location           = isset( $_POST['category_location'] ) ? sanitize_text_field( wp_unslash( $_POST['category_location'] ) ) : 'not-fixed';
-	$booking_access     = tebuto_get_posted_booking_access( $is_update );
-	$outage_fee_enabled = isset( $_POST['category_outage_fee'] );
-	$outage_fee_amount  = isset( $_POST['category_outage_fee_amount'] ) ? floatval( $_POST['category_outage_fee_amount'] ) : 0;
-	$outage_fee_hours   = isset( $_POST['category_outage_fee_hours'] ) ? absint( $_POST['category_outage_fee_hours'] ) : 48;
+	$name           = isset( $_POST['category_name'] ) ? sanitize_text_field( wp_unslash( $_POST['category_name'] ) ) : '';
+	$color          = isset( $_POST['category_color'] ) ? sanitize_hex_color( wp_unslash( $_POST['category_color'] ) ) : TEBUTO_COLOR_FALLBACK;
+	$duration       = isset( $_POST['category_duration'] ) ? absint( $_POST['category_duration'] ) : 50;
+	$price          = isset( $_POST['category_price'] ) ? floatval( $_POST['category_price'] ) : 0;
+	$location       = isset( $_POST['category_location'] ) ? sanitize_text_field( wp_unslash( $_POST['category_location'] ) ) : 'not-fixed';
+	$booking_access = tebuto_get_posted_booking_access( $is_update );
 	// phpcs:enable WordPress.Security.NonceVerification.Missing
 
 	if ( empty( $name ) ) {
@@ -580,14 +597,14 @@ function tebuto_get_category_form_data( bool $is_update = false ) {
 		return $booking_access;
 	}
 
-	$data = array(
-		'name'             => $name,
-		'color'            => $color ? $color : TEBUTO_COLOR_FALLBACK,
-		'price'            => (string) $price,
-		'location'         => $location,
-		'outageFeeEnabled' => $outage_fee_enabled,
-		'outageFeePrice'   => $outage_fee_enabled && $outage_fee_amount > 0 ? tebuto_normalize_decimal( $outage_fee_amount ) : null,
-		'outageFeeHours'   => $outage_fee_enabled && $outage_fee_hours > 0 ? $outage_fee_hours : null,
+	$data = array_merge(
+		array(
+			'name'     => $name,
+			'color'    => $color ? $color : TEBUTO_COLOR_FALLBACK,
+			'price'    => (string) $price,
+			'location' => $location,
+		),
+		tebuto_get_posted_outage_fee()
 	);
 
 	if ( null !== $booking_access ) {
